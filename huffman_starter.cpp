@@ -186,7 +186,56 @@ string solveStep6() { // DRIVER: Joyce
     return decoded;
 }
 
-string solveStep7()  { /* s7_freq.txt            */ return ""; }
+string solveStep7() { // DRIVER: Joyce
+    vector<string> parts = partsOf("s7_freq.txt");
+    istringstream freqStream(parts[0]);
+
+    priority_queue<Node*, vector<Node*>, CompareNode> pq;
+    int ascii, freq;
+    int nextOrder = 0;
+
+    while (freqStream >> ascii >> freq) {
+        pq.push(new Node(freq, ascii, nextOrder++));
+    }
+
+    if (pq.empty()) return "";
+
+    if (pq.size() == 1) {
+        Node* only = pq.top(); pq.pop();
+        pq.push(new Node(only->freq, -1, nextOrder++, only, nullptr));
+    }
+
+    while (pq.size() > 1) {
+        Node* left = pq.top(); pq.pop();
+        Node* right = pq.top(); pq.pop();
+        pq.push(new Node(left->freq + right->freq, -1, nextOrder++, left, right));
+    }
+
+    Node* root = pq.top();
+
+    string bits = "";
+    stack<Node*> st;
+    st.push(root);
+
+    while (!st.empty()) {
+        Node* cur = st.top();
+        st.pop();
+
+        if (cur->ascii == -1) {
+            bits += '0';
+            if (cur->right) st.push(cur->right);
+            if (cur->left) st.push(cur->left);
+        } else {
+            bits += '1';
+            for (int i = 7; i >= 0; --i) {
+                bits += ((cur->ascii >> i) & 1) ? '1' : '0';
+            }
+        }
+    }
+
+    return bits;
+}
+
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
 string solveStep9()  { /* s9_bits.txt            */ return ""; }
 string solveStep10() { /* clue4_sealed_box.huff  (in clue4.zip) */ return ""; }

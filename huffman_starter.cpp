@@ -237,7 +237,26 @@ string solveStep7() { // DRIVER: Joyce
 }
 
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
-string solveStep9()  { /* s9_bits.txt            */ return ""; }
+string solveStep9() { // DRIVER: Joyce
+    vector<string> parts = partsOf("s9_bits.txt");
+    string bits = onlyBits(parts[0]);
+    if (bits.empty()) return "";
+
+    while (bits.size() % 8 != 0) {
+        bits += '0';
+    }
+
+    string packed = "";
+    for (size_t i = 0; i < bits.size(); i += 8) {
+        unsigned char byte = 0;
+        for (int j = 0; j < 8; ++j) {
+            byte = (byte << 1) | (bits[i + j] - '0');
+        }
+        packed += static_cast<char>(byte);
+    }
+
+    return packed;
+}
 string solveStep10() { /* clue4_sealed_box.huff  (in clue4.zip) */ return ""; }
 string solveStep11() { /* clue5_last_lock.huff   (in clue5.zip) */ return ""; }
 string solveStep12() { /* s12_input.txt -> also save your file as s12.huff */ return ""; }
